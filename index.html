@@ -1,0 +1,110 @@
+ 
+<!DOCTYPE html>
+<html lang="hi-Latn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Street Clash — Free Fighting Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111513;--ink:#f4f1e7;--lime:#d9ff56;--muted:#a3aca5;--red:#ff795e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}button{font:inherit;cursor:pointer;touch-action:none}button:focus-visible,a:focus-visible{outline:3px solid white;outline-offset:4px}
+header,main,footer{width:min(1100px,92%);margin:auto}header{display:flex;justify-content:space-between;align-items:center;padding:25px 0;border-bottom:1px solid #394139}.logo{font-family:'Barlow Condensed',sans-serif;font-size:25px;font-weight:800;letter-spacing:1px}.logo span{color:var(--lime)}.tag{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.intro{display:flex;justify-content:space-between;align-items:end;padding:35px 0 25px;gap:20px}h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(48px,9vw,94px);line-height:.9;margin:8px 0;letter-spacing:-1px}h1 span{color:var(--lime)}.eyebrow{font-size:11px;letter-spacing:3px;color:var(--lime)}.intro p{max-width:270px;color:var(--muted);font-size:13px;line-height:1.7}
+.arena{position:relative;border:1px solid #465044;background:#19241f;overflow:hidden}canvas{display:block;width:100%;aspect-ratio:16/9}.hud{position:absolute;top:18px;left:20px;right:20px;display:flex;justify-content:space-between;gap:25px;pointer-events:none}.fighter-hud{width:38%}.fighter-hud:last-child{text-align:right}.name{font-size:12px;font-weight:700;letter-spacing:2px}.bar{height:9px;background:#050b08;margin-top:8px;border:1px solid #4a5648}.fill{height:100%;width:100%;background:var(--lime);transition:width .1s}.enemy{background:var(--red)}.timer{font-family:'Barlow Condensed',sans-serif;font-size:32px}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;background:#101612b8;backdrop-filter:blur(3px)}.overlay[hidden]{display:none}.overlay h2{font-family:'Barlow Condensed',sans-serif;font-size:clamp(38px,7vw,72px);margin:0}.overlay p{font-size:13px;color:#c5cec4;margin:12px 15px 22px}.start{border:0;background:var(--lime);color:#17200d;font-weight:700;padding:15px 29px;letter-spacing:1px;transition:.2s}.start:hover{background:white;transform:translateY(-3px)}.start:active{transform:scale(.96)}
+.controls{display:flex;justify-content:space-between;gap:12px;padding:16px 0}.group{display:flex;gap:8px}.control{min-width:65px;min-height:55px;background:#252d26;border:1px solid #475146;color:white;font-weight:700;transition:background .15s,transform .15s;user-select:none;-webkit-user-select:none}.control:hover,.control.pressed{background:#46533c}.control:active{transform:scale(.95)}.attack{background:var(--lime);color:#192009;border-color:var(--lime)}.attack:hover,.attack.pressed{background:#efffa6}.kick{background:#ff795e;color:#25120d;border-color:#ff795e}
+.help{display:grid;grid-template-columns:1fr 1fr;gap:30px;border-top:1px solid #394139;padding:23px 0 35px}.help h3{font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;font-size:20px;margin:0 0 7px}.help p{color:var(--muted);font-size:12px;line-height:1.8;margin:0}footer{border-top:1px solid #394139;padding:18px 0 25px;font-size:11px;color:var(--muted)}.reveal{animation:reveal .6s both}.intro{animation-delay:.1s}.arena{animation-delay:.2s}@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:600px){.intro{display:block;padding-top:25px}.intro p{max-width:none;margin-bottom:0}.hud{top:10px;left:10px;right:10px}.name{font-size:9px}.timer{font-size:23px}.bar{margin-top:4px;height:7px}.control{min-width:46px;padding:8px;font-size:11px}.controls{gap:6px}.group{gap:5px}.help{grid-template-columns:1fr;gap:18px}.tag{font-size:9px;letter-spacing:1px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<!-- Purani game ka exact code is chat mein available nahi hai. Yeh naya playable version hai.
+GitHub par is file ko index.html naam se save karein. -->
+<header class="reveal"><div class="logo">STREET<span> / </span>CLASH</div><div class="tag">FREE TO PLAY • NO DOWNLOAD</div></header>
+<main>
+<section class="intro reveal">
+<div><div class="eyebrow">01 / THE UNDERGROUND ARENA</div><h1>APNA MOVE.<br><span>APNI JEET.</span></h1></div>
+<p>Ring mein aao. Punch, kick aur block se opponent ko harao. Ek round. 60 seconds. Sirf ek winner.</p>
+</section>
+<section class="arena reveal" aria-label="Fighting game">
+<canvas id="game" width="960" height="540" aria-label="Player aur computer ki fighting arena"></canvas>
+<div class="hud"><div class="fighter-hud"><div class="name">YOU / VIPER</div><div class="bar"><div class="fill" id="playerHealth"></div></div></div><div class="timer" id="timer">60</div><div class="fighter-hud"><div class="name">CPU / BLAZE</div><div class="bar"><div class="fill enemy" id="enemyHealth"></div></div></div></div>
+<div class="overlay" id="overlay"><div><div class="eyebrow">READY TO FIGHT?</div><h2 id="result">ENTER THE RING.</h2><p id="message">Mobile par neeche ke buttons use karein.</p><button class="start" id="start">FIGHT SHURU KAREIN ↗</button></div></div>
+</section>
+<div class="controls" aria-label="Game controls">
+<div class="group"><button class="control" data-key="left" aria-label="Baayein chalein">◀</button><button class="control" data-key="right" aria-label="Daayein chalein">▶</button></div>
+<div class="group"><button class="control" data-key="block">BLOCK</button><button class="control attack" data-key="punch">PUNCH</button><button class="control kick" data-key="kick">KICK</button></div>
+</div>
+<section class="help"><div><h3>HOW TO PLAY</h3><p>Move: ← → / A D &nbsp; • &nbsp; Punch: J &nbsp; • &nbsp; Kick: K &nbsp; • &nbsp; Block: L<br>Opponent ke paas jaakar attack karein. Block dabaaye rakhne se damage kam hota hai.</p></div><div><h3>YOUR NEXT MOVE</h3><p>Punch tez hai, kick ka range zyada hai. Attack ke beech thoda cooldown hai—sahi timing se jeet aapki!</p></div></section>
+<p id="announcement" aria-live="polite" style="position:absolute;left:-9999px"></p>
+</main>
+<footer>STREET CLASH / Browser fighting game · Is file ko <strong>index.html</strong> naam se save karein.</footer>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const overlay=document.getElementById('overlay'),keys={};
+let player,enemy,running=false,last=0,time=60,aiClock=0,particles=[];
+function fighter(x,color){return{x,hp:100,color,face:1,block:false,attack:0,type:'punch',cooldown:0,hit:false,hurt:0}}
+function reset(){player=fighter(290,'#d9ff56');enemy=fighter(670,'#ff795e');enemy.face=-1;particles=[];time=60;aiClock=.5;Object.keys(keys).forEach(k=>keys[k]=false);running=true;overlay.hidden=true;document.getElementById('announcement').textContent='Fight shuru!';updateHUD()}
+function updateHUD(){document.getElementById('playerHealth').style.width=Math.max(0,player.hp)+'%';document.getElementById('enemyHealth').style.width=Math.max(0,enemy.hp)+'%';document.getElementById('timer').textContent=Math.ceil(time)}
+function attack(a,type){if(a.cooldown>0||a.block)return;a.type=type;a.attack=.26;a.cooldown=type==='kick'?.65:.4;a.hit=false}
+function resolve(a,b){if(a.attack>.1&&!a.hit){const reach=a.type==='kick'?120:93;if(Math.abs(a.x-b.x)<reach){a.hit=true;const damage=b.block?2:a.type==='kick'?13:8;b.hp=Math.max(0,b.hp-damage);b.hurt=.15;b.x=Math.max(55,Math.min(905,b.x+a.face*(b.block?3:12)));for(let i=0;i<9;i++)particles.push({x:(a.x+b.x)/2,y:340,vx:(Math.random()-.5)*230,vy:-Math.random()*160,t:.3,color:b.block?'#f4f1e7':'#d9ff56'});}}}
+function finish(){running=false;overlay.hidden=false;let title=player.hp===enemy.hp?'DRAW!':player.hp>enemy.hp?'YOU WIN!':'BLAZE WINS!';document.getElementById('result').textContent=title;document.getElementById('message').textContent='Ek aur round? Apni timing improve karein.';document.getElementById('start').textContent='DOBARA KHELEIN ↗';document.getElementById('announcement').textContent=title}
+function update(dt){
+if(!running)return;time=Math.max(0,time-dt);
+for(const f of [player,enemy]){f.cooldown=Math.max(0,f.cooldown-dt);f.attack=Math.max(0,f.attack-dt);f.hurt=Math.max(0,f.hurt-dt)}
+player.face=player.x<enemy.x?1:-1;enemy.face=-player.face;player.block=!!keys.block&&player.attack<=0;
+let move=(keys.right?1:0)-(keys.left?1:0);
+if(!player.block&&player.attack<=0)player.x+=move*215*dt;
+if(keys.punch)attack(player,'punch');else if(keys.kick)attack(player,'kick');
+aiClock-=dt;if(aiClock<=0){enemy.block=Math.random()<.22;aiClock=.25+Math.random()*.4;if(Math.abs(player.x-enemy.x)<115&&!enemy.block)attack(enemy,Math.random()<.4?'kick':'punch')}
+if(enemy.attack<=0&&!enemy.block&&Math.abs(player.x-enemy.x)>80)enemy.x+=enemy.face*140*dt;
+player.x=Math.max(55,Math.min(905,player.x));enemy.x=Math.max(55,Math.min(905,enemy.x));
+if(Math.abs(player.x-enemy.x)<55){const mid=(player.x+enemy.x)/2;player.x=mid-player.face*27.5;enemy.x=mid+player.face*27.5}
+resolve(player,enemy);resolve(enemy,player);
+particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;p.t-=dt});particles=particles.filter(p=>p.t>0);
+updateHUD();if(player.hp<=0||enemy.hp<=0||time<=0)finish()
+}
+function drawFighter(f){
+ctx.save();ctx.translate(f.x,420);ctx.scale(f.face,1);
+ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(0,5,48,10,0,0,Math.PI*2);ctx.fill();
+const active=f.attack>0;ctx.strokeStyle=f.hurt>0?'#fff':f.color;ctx.lineWidth=17;ctx.lineCap='round';
+function line(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke()}
+line([[-5,-65],[-22,-32],[-28,0]]);
+line([[7,-65],active&&f.type==='kick'?[48,-70]:[23,-29],active&&f.type==='kick'?[100,-77]:[34,0]]);
+ctx.fillStyle=f.hurt>0?'#fff':f.color;ctx.beginPath();ctx.moveTo(-23,-128);ctx.lineTo(18,-128);ctx.lineTo(23,-66);ctx.lineTo(-17,-66);ctx.closePath();ctx.fill();
+ctx.fillStyle='#15201b';ctx.fillRect(-20,-88,40,12);
+line([[-17,-117],[-31,-90],[-9,-86]]);
+line([[15,-116],f.block?[25,-142]:[36,-100],f.block?[15,-157]:active&&f.type==='punch'?[91,-115]:[48,-122]]);
+ctx.fillStyle='#ecd3b1';ctx.beginPath();ctx.arc(0,-150,19,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#171c19';ctx.fillRect(-18,-170,35,12);ctx.fillStyle=f.color;ctx.fillRect(-18,-158,37,6);
+if(f.block){ctx.strokeStyle='#ffffff55';ctx.lineWidth=3;ctx.beginPath();ctx.arc(10,-112,53,-1.5,1.5);ctx.stroke()}
+ctx.restore()
+}
+function draw(){
+const sky=ctx.createLinearGradient(0,0,0,540);sky.addColorStop(0,'#15251f');sky.addColorStop(1,'#334438');ctx.fillStyle=sky;ctx.fillRect(0,0,960,540);
+ctx.fillStyle='#d9ff5610';ctx.beginPath();ctx.moveTo(240,0);ctx.lineTo(80,420);ctx.lineTo(430,420);ctx.closePath();ctx.fill();
+ctx.fillStyle='#111e18';
+for(let i=0;i<15;i++){let x=i* seventy();let h=90+(i*47%110);ctx.fillRect(x,300-h,58,h);ctx.fillStyle='#b8d47722';for(let j=0;j<3;j++)ctx.fillRect(x+12+j*14,320-h,5,12);ctx.fillStyle='#111e18'}
+ctx.strokeStyle='#91a18a22';ctx.lineWidth=1;
+for(let x=-540;x<1500;x+=35){ctx.beginPath();ctx.moveTo(x,220);ctx.lineTo(x+220,420);ctx.stroke();ctx.beginPath();ctx.moveTo(x,420);ctx.lineTo(x+220,220);ctx.stroke()}
+ctx.fillStyle='#344337';ctx.fillRect(0,420,960,120);
+ctx.strokeStyle='#74806b44';for(let x=-500;x<1500;x+=120){ctx.beginPath();ctx.moveTo(480+(x-480)*.3,420);ctx.lineTo(x,540);ctx.stroke()}
+ctx.fillStyle='#d9ff5617';ctx.font='800 66px "Barlow Condensed"';ctx.textAlign='center';ctx.fillText('STREET / CLASH',480,505);
+drawFighter(player);drawFighter(enemy);particles.forEach(p=>{ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,4,4)})
+}
+function seventy(){return 70}
+const mapping={ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right',j:'punch',k:'kick',l:'block'};
+addEventListener('keydown',e=>{const k=mapping[e.key]||mapping[e.key.toLowerCase()];if(k){e.preventDefault();keys[k]=true}});
+addEventListener('keyup',e=>{const k=mapping[e.key]||mapping[e.key.toLowerCase()];if(k)keys[k]=false});
+function clear(){Object.keys(keys).forEach(k=>keys[k]=false);document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'))}
+addEventListener('blur',clear);document.addEventListener('visibilitychange',()=>{clear();last=performance.now()});
+document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[b.dataset.key]=true;b.classList.add('pressed')});for(const event of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(event,()=>{keys[b.dataset.key]=false;b.classList.remove('pressed')})});
+document.getElementById('start').addEventListener('click',reset);
+player=fighter(290,'#d9ff56');enemy=fighter(670,'#ff795e');enemy.face=-1;
+function loop(now){let dt=Math.min((now-last)/1000,.035);last=now;if(!document.hidden)update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+</script>
+</body>
+</html>
+ 
